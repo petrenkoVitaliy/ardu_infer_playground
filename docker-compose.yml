@@ -1,0 +1,36 @@
+services:
+  sitl:
+    build:
+      context: https://github.com/ArduPilot/ardupilot.git
+      dockerfile: Dockerfile
+    network_mode: host
+    volumes:
+      - ardupilot_src:/ardupilot
+      - ardupilot_ccache:/root/.ccache
+      - ./sitl/entrypoint.sh:/entrypoint.sh:Z
+    entrypoint: ["/entrypoint.sh"]
+    stdin_open: true
+    tty: true
+    restart: unless-stopped
+
+  gazebo:
+    build:
+      context: ./gazebo
+    network_mode: host
+    environment:
+      - DISPLAY=${DISPLAY}
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ./gazebo/relay:/workspace/relay:Z
+      - ./gazebo/worlds:/workspace/worlds:Z
+      - gazebo_relay_build:/workspace/relay/build
+    devices:
+      - /dev/dri
+    security_opt:
+      - label=disable
+    restart: unless-stopped
+
+volumes:
+  ardupilot_src:
+  ardupilot_ccache:
+  gazebo_relay_build:
