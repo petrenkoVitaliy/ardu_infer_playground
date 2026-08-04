@@ -120,7 +120,6 @@
       <pose degrees="true">0 0 0.195 0 0 90</pose>
     </include>
 
-    <!-- статичні об'єкти для непорожньої мапи -->
     <include>
       <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Ambulance</uri>
       <name>ambulance_1</name>
@@ -130,33 +129,20 @@
     <include>
       <uri>https://fuel.gazebosim.org/1.0/chapulina/models/Walking actor</uri>
       <name>pedestrian_1</name>
-      <pose>8 -3 0 0 0 0</pose>
+      <pose>3 -3 1 0 0 0</pose>
     </include>
 
-    <!-- рухома машина: actor з trajectory, їздить туди-сюди -->
-    <actor name="moving_car">
-      <skin>
-        <filename>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Ambulance/tip/files/model.sdf</filename>
-      </skin>
-      <script>
-        <loop>true</loop>
-        <auto_start>true</auto_start>
-        <trajectory id="0" type="drive">
-          <waypoint>
-            <time>0</time>
-            <pose>20 0 0 0 0 0</pose>
-          </waypoint>
-          <waypoint>
-            <time>10</time>
-            <pose>20 30 0 0 0 1.57</pose>
-          </waypoint>
-          <waypoint>
-            <time>20</time>
-            <pose>20 0 0 0 0 3.14</pose>
-          </waypoint>
-        </trajectory>
-      </script>
-    </actor>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/chapulina/models/Walking actor</uri>
+      <name>pedestrian_2</name>
+      <pose>5 5 1 0 0 0</pose>
+    </include>
+
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/chapulina/models/Walking actor</uri>
+      <name>pedestrian_3</name>
+      <pose>-3 10 1 0 0 0</pose>
+    </include>
 
     
   </world>
