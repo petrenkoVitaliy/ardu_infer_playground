@@ -16,3 +16,6 @@ add_executable(onnx_test onnx_test.cpp)
 target_include_directories(onnx_test PRIVATE ${ONNXRUNTIME_ROOT}/include)
 target_link_directories(onnx_test PRIVATE ${ONNXRUNTIME_ROOT}/lib)
 target_link_libraries(onnx_test onnxruntime ${OpenCV_LIBS})
+
+add_executable(test1 test1.cpp)
+target_link_libraries(test1 ${OpenCV_LIBS})
