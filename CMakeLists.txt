@@ -19,3 +19,8 @@ target_link_libraries(onnx_test onnxruntime ${OpenCV_LIBS})
 
 add_executable(test1 test1.cpp)
 target_link_libraries(test1 ${OpenCV_LIBS})
+
+add_executable(pilot_app pilot_app.cpp)
+target_include_directories(pilot_app PRIVATE ${ONNXRUNTIME_ROOT}/include)
+target_link_directories(pilot_app PRIVATE ${ONNXRUNTIME_ROOT}/lib)
+target_link_libraries(pilot_app MAVSDK::mavsdk onnxruntime ${OpenCV_LIBS} pthread)
