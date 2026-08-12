@@ -6,21 +6,28 @@ find_package(OpenCV REQUIRED)
 
 set(ONNXRUNTIME_ROOT ${CMAKE_SOURCE_DIR}/onnxruntime)
 
-add_executable(mavsdk_test1 main.cpp)
-target_link_libraries(mavsdk_test1 MAVSDK::mavsdk)
-
-add_executable(host_receiver host_receiver.cpp)
+add_executable(host_receiver playground/host_receiver.cpp)
 target_link_libraries(host_receiver ${OpenCV_LIBS})
 
-add_executable(onnx_test onnx_test.cpp)
+add_executable(onnx_test playground/onnx_test.cpp)
 target_include_directories(onnx_test PRIVATE ${ONNXRUNTIME_ROOT}/include)
 target_link_directories(onnx_test PRIVATE ${ONNXRUNTIME_ROOT}/lib)
 target_link_libraries(onnx_test onnxruntime ${OpenCV_LIBS})
 
-add_executable(test1 test1.cpp)
-target_link_libraries(test1 ${OpenCV_LIBS})
-
-add_executable(pilot_app pilot_app.cpp)
+add_executable(pilot_app playground/pilot_app.cpp)
 target_include_directories(pilot_app PRIVATE ${ONNXRUNTIME_ROOT}/include)
 target_link_directories(pilot_app PRIVATE ${ONNXRUNTIME_ROOT}/lib)
 target_link_libraries(pilot_app MAVSDK::mavsdk onnxruntime ${OpenCV_LIBS} pthread)
+
+add_executable(pilot_app_tui
+    src/main.cpp
+    src/task.cpp
+    src/tracker.cpp
+    src/net_utils.cpp
+    src/vision.cpp
+    src/commands.cpp
+    src/control.cpp
+)
+target_include_directories(pilot_app_tui PRIVATE ${ONNXRUNTIME_ROOT}/include src)
+target_link_directories(pilot_app_tui PRIVATE ${ONNXRUNTIME_ROOT}/lib)
+target_link_libraries(pilot_app_tui MAVSDK::mavsdk onnxruntime ${OpenCV_LIBS} pthread)
