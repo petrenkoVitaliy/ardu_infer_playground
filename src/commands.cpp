@@ -59,9 +59,10 @@ void commandThread(SharedState &state)
                 new_task.target_id = id;
                 new_task.radius = 8.0f;
             }
+
             else
             {
-                std::cout << "Формат: focus <id>\n";
+                std::cout << "ex: focus <id>\n";
                 valid = false;
             }
         }
@@ -91,7 +92,9 @@ void commandThread(SharedState &state)
                 new_task.center_east = state.task.current.center_east;
                 state.task.current = new_task;
             }
+
             std::cout << "[task changed] ";
+
             printTaskStatus(new_task);
         }
     }

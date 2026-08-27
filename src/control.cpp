@@ -69,7 +69,6 @@ void runControlLoop(SharedState &state, Action &action, Offboard &offboard, Tele
             {
                 std::lock_guard<std::mutex> lock(state.task.mtx);
                 state.task.current = Task{TaskType::SEARCH, task.goto_north, task.goto_east, 10.0f, -1, 0, 0};
-                std::cout << "[task] GOTO завершено, перехід у SEARCH\n";
             }
             break;
         }

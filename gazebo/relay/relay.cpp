@@ -51,11 +51,13 @@ int main()
     node.Subscribe(topic, onImage);
 
     std::cout << "Relay listening on :6000, waiting for host client...\n";
+
     while (true)
     {
         int fd = accept(server_fd, nullptr, nullptr);
         std::lock_guard<std::mutex> lock(mtx);
         client_fd = fd;
+
         std::cout << "Host client connected\n";
     }
 }

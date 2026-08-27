@@ -227,6 +227,7 @@ int main()
     auto telemetry = Telemetry{system.value()};
 
     std::cout << "Waiting for position...\n";
+
     while (true)
     {
         auto health = telemetry.health();
