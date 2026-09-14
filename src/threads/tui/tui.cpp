@@ -1,11 +1,35 @@
-#include "commands.h"
-#include "task.h"
+#include "tui.h"
 #include <iostream>
 #include <sstream>
 
+std::string taskTypeName(TaskType t)
+{
+    switch (t)
+    {
+    case TaskType::SEARCH:
+        return "SEARCH";
+    case TaskType::HOLD:
+        return "ON HOLD";
+    case TaskType::GOTO:
+        return "GOTO";
+    case TaskType::ORBIT_TARGET:
+        return "ORBIT_TARGET";
+    }
+    return "?";
+}
+
+void printTaskStatus(const Task &t)
+{
+    std::cout << "[task] type=" << taskTypeName(t.type)
+              << " center=(" << t.center_north << "," << t.center_east << ")"
+              << " radius=" << t.radius
+              << " target_id=" << t.target_id
+              << " goto=(" << t.goto_north << "," << t.goto_east << ")\n";
+}
+
 void commandThread(SharedState &state)
 {
-    std::cout << "Commands: circle <radius> | goto <north> <east> | focus <id> | status | quit\n";
+    std::cout << "Commands: search <radius> | goto <north> <east> | focus <id> | status \n";
     std::string line;
 
     while (state.running && std::getline(std::cin, line))
@@ -18,13 +42,13 @@ void commandThread(SharedState &state)
         Task new_task;
         bool valid = true;
 
-        if (cmd == "circle")
+        if (cmd == "search")
         {
             float radius;
 
             if (iss >> radius)
             {
-                new_task.type = TaskType::CUSTOM_CIRCLE;
+                new_task.type = TaskType::SEARCH;
                 new_task.radius = radius;
             }
             else
@@ -73,7 +97,7 @@ void commandThread(SharedState &state)
             printTaskStatus(state.task.current);
             valid = false;
         }
-        else if (cmd == "quit" || cmd == "exit")
+        else if (cmd == "exit")
         {
             state.running = false;
             valid = false;

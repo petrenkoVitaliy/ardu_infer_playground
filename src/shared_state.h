@@ -11,7 +11,7 @@ enum class TaskType
     SEARCH,
     GOTO,
     ORBIT_TARGET,
-    CUSTOM_CIRCLE
+    HOLD,
 };
 
 struct Task
@@ -46,6 +46,8 @@ struct Track
     int id;
     cv::Rect box;
     int frames_since_seen;
+    cv::Point2f velocity{0, 0};
+    int hit_streak = 0;
 };
 
 struct TrackedTargets
@@ -55,10 +57,25 @@ struct TrackedTargets
     std::chrono::steady_clock::time_point last_update;
 };
 
+struct GyroSample
+{
+    float dx = 0, dy = 0, dz = 0;
+
+    std::chrono::steady_clock::time_point last_update;
+};
+
+struct GyroManager
+{
+    std::mutex mtx;
+    GyroSample latest;
+    bool valid = false;
+};
+
 struct SharedState
 {
     TaskManager task;
     TrackedTargets targets;
+    GyroManager gyro;
 
     std::atomic<bool> running{true};
 };

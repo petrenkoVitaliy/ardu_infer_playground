@@ -22,7 +22,9 @@ void onImage(const gz::msgs::Image &msg)
 
     std::lock_guard<std::mutex> lock(mtx);
     if (client_fd < 0)
+    {
         return;
+    }
 
     uint32_t len = htonl(buf.size());
     if (send(client_fd, &len, sizeof(len), MSG_NOSIGNAL) <= 0)
@@ -47,7 +49,8 @@ int main()
     listen(server_fd, 1);
 
     gz::transport::Node node;
-    std::string topic = "/world/baylands_drone/model/iris_with_gimbal/model/gimbal/link/pitch_link/sensor/camera/image";
+    std::string topic = "/world/iris_runway/model/iris_with_gimbal/model/gimbal/link/pitch_link/sensor/camera/image";
+
     node.Subscribe(topic, onImage);
 
     std::cout << "Relay listening on :6000, waiting for host client...\n";

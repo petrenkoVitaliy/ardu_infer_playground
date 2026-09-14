@@ -1,8 +1,8 @@
 #include "shared_state.h"
-#include "task.h"
-#include "vision.h"
-#include "commands.h"
-#include "control.h"
+#include "threads/vision/vision.h"
+#include "threads/tui/tui.h"
+#include "threads/navigation/navigation.h"
+#include "threads/gyro_link/gyro_link.h"
 
 #include <mavsdk/mavsdk.hpp>
 #include <chrono>
@@ -62,6 +62,7 @@ int main()
 
     std::thread vision(visionThread, std::ref(state));
     std::thread cmd(commandThread, std::ref(state));
+    std::thread gyro(gyroLinkThread, std::ref(state), std::string("/dev/ttyUSB0"), 115200);
 
     offboard.set_position_ned({0.0f, 0.0f, -5.0f, 0.0f});
     if (offboard.start() != Offboard::Result::Success)
@@ -71,6 +72,7 @@ int main()
 
         vision.join();
         cmd.join();
+        gyro.join();
         action.land();
 
         return 1;

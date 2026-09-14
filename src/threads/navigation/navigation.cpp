@@ -1,5 +1,4 @@
-#include "control.h"
-#include "task.h"
+#include "navigation.h"
 #include <chrono>
 #include <cmath>
 #include <iostream>
@@ -30,16 +29,18 @@ void runControlLoop(SharedState &state, Action &action, Offboard &offboard, Tele
         {
             auto pv = telemetry.position_velocity_ned();
 
-            std::lock_guard<std::mutex> lock(state.task.mtx);
-
-            if (task.type == TaskType::SEARCH || task.type == TaskType::CUSTOM_CIRCLE)
+            if (task.type == TaskType::SEARCH)
             {
+                std::lock_guard<std::mutex> lock(state.task.mtx);
+
                 state.task.current.center_north = pv.position.north_m;
                 state.task.current.center_east = pv.position.east_m;
+
+                task = state.task.current;
+
+                search_start_time = std::chrono::steady_clock::now();
             }
 
-            task = state.task.current;
-            search_start_time = std::chrono::steady_clock::now();
             last_type = task.type;
         }
 
@@ -48,15 +49,23 @@ void runControlLoop(SharedState &state, Action &action, Offboard &offboard, Tele
 
         switch (task.type)
         {
+        case TaskType::HOLD:
+        {
+            offboard.set_position_ned({task.goto_north, task.goto_east, down, 0.0f});
+            break;
+        }
+
         case TaskType::SEARCH:
-        case TaskType::CUSTOM_CIRCLE:
         {
             float north = task.center_north + task.radius * std::cos(angle);
             float east = task.center_east + task.radius * std::sin(angle);
             float yaw_deg = std::atan2(std::cos(angle), -std::sin(angle)) * 180.0f / M_PI;
+
             offboard.set_position_ned({north, east, down, yaw_deg});
+
             break;
         }
+
         case TaskType::GOTO:
         {
             offboard.set_position_ned({task.goto_north, task.goto_east, down, 0.0f});
@@ -70,11 +79,14 @@ void runControlLoop(SharedState &state, Action &action, Offboard &offboard, Tele
                 std::lock_guard<std::mutex> lock(state.task.mtx);
                 state.task.current = Task{TaskType::SEARCH, task.goto_north, task.goto_east, 10.0f, -1, 0, 0};
             }
+
             break;
         }
+
         case TaskType::ORBIT_TARGET:
         {
             bool have_target = false;
+
             {
                 std::lock_guard<std::mutex> lock(state.targets.mtx);
 
@@ -83,10 +95,12 @@ void runControlLoop(SharedState &state, Action &action, Offboard &offboard, Tele
                     if (t.id == task.target_id)
                     {
                         have_target = true;
+
                         break;
                     }
                 }
             }
+
             if (have_target)
             {
                 float north = task.center_north + task.radius * std::cos(angle);
@@ -104,6 +118,44 @@ void runControlLoop(SharedState &state, Action &action, Offboard &offboard, Tele
 
             break;
         }
+        }
+
+        {
+            std::lock_guard<std::mutex> lock(state.gyro.mtx);
+            if (state.gyro.valid)
+            {
+                auto age = std::chrono::steady_clock::now() - state.gyro.latest.last_update;
+                bool stale = age > 500ms;
+
+                float mag = std::sqrt(state.gyro.latest.dx * state.gyro.latest.dx +
+                                      state.gyro.latest.dy * state.gyro.latest.dy +
+                                      state.gyro.latest.dz * state.gyro.latest.dz);
+
+                const float SPIN_LIMIT = 3.0f;
+
+                if (stale)
+                {
+
+                    std::cout << "[gyro] link stale, flagging fault\n";
+                }
+
+                else if (task.type != TaskType::HOLD && mag > SPIN_LIMIT)
+                {
+                    std::cout << "[safety] excessive rate detected (" << mag << "), holding\n"
+                              << "dx: " << state.gyro.latest.dx << " "
+                              << "dy: " << state.gyro.latest.dy << " "
+                              << "dx: " << state.gyro.latest.dz << std::endl;
+
+                    {
+                        std::lock_guard<std::mutex> lock(state.task.mtx);
+                        state.task.current.type = TaskType::HOLD;
+                    }
+                }
+            }
+            else
+            {
+                std::cout << "[gyro] no signal\n";
+            }
         }
 
         std::this_thread::sleep_for(100ms);
